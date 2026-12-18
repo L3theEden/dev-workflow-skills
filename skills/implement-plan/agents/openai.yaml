@@ -1,6 +1,6 @@
 interface:
   display_name: "按计划实施"
-  short_description: "核对已批准的技术方案，复用现有代码，逐项验证业务行为和改动范围"
+  short_description: "按批准的变更或重构方案实施，分别核对实际行为、技术约束和设计目标"
   default_prompt: "用 $implement-plan 核对我批准的计划与当前代码，先给出分工建议，等我选择后再实施和验收。"
 policy:
   allow_implicit_invocation: false
