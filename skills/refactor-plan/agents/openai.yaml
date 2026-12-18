@@ -1,6 +1,6 @@
 interface:
   display_name: "制定重构计划"
-  short_description: "定位维护难点，比较重构方案，给出核心代码和行为、设计两方面的验收办法"
-  default_prompt: "用 $refactor-plan 调查这段代码为什么难维护，先和我讨论推荐方案，再给出真实核心改动和验证办法。"
+  short_description: "沿业务流程定位维护难点，比较设计收益和代价，给出核心代码与验收办法"
+  default_prompt: "用 $refactor-plan 沿业务流程分析维护困难，先讨论各项设计的收益和代价，再给出核心代码和验证办法。"
 policy:
   allow_implicit_invocation: false
