@@ -1,6 +1,6 @@
 interface:
   display_name: "制定变更计划"
-  short_description: "澄清业务，比较复用与局部改进的收益，给出能交接的实现和验收办法"
-  default_prompt: "用 $plan-change 先澄清业务，沿实际流程和我讨论复用与局部改进的取舍，确认后把核心代码和验收办法写进计划。"
+  short_description: "澄清业务，遵循语言与项目惯用法，权衡复用与局部改进并给出验收计划"
+  default_prompt: "用 $plan-change 先澄清业务，遵循项目语言与业务约定讨论复用与局部改进的取舍，确认后把核心代码和验收办法写进计划。"
 policy:
   allow_implicit_invocation: false
