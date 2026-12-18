@@ -1,6 +1,6 @@
 interface:
   display_name: "按计划实施"
-  short_description: "先只读核对并列交付清单，选定后分步实施，核查实际代码、新增测试与遗漏项"
-  default_prompt: "用 $implement-plan 只读核对计划与当前代码，列出交付清单和分工建议后停下等我选择。本轮不改文件、不跑测试或构建。"
+  short_description: "先只读核对并列交付清单，选定方式后分步实施，逐条交付 AC 和 D 的证据"
+  default_prompt: "用 $implement-plan 只读核对计划和当前代码，列出交付清单和执行方式建议，然后停下等我选择。"
 policy:
   allow_implicit_invocation: false

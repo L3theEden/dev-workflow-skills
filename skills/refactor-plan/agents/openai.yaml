@@ -1,6 +1,6 @@
 interface:
   display_name: "制定重构计划"
-  short_description: "沿完整业务流程评估重构，遵循语言与项目惯用法，阐明每项设计的收益与代价"
-  default_prompt: "用 $refactor-plan 沿完整业务流程分析维护痛点，遵循项目语言与业务约定讨论每项设计的原因、收益、代价与验证方式，再输出重构计划。"
+  short_description: "用真实维护场景定位痛点，每项设计说明原因、收益、代价和验证"
+  default_prompt: "用 $refactor-plan 沿业务流程找出维护痛点，先给候选和设计预览，确认后写成待审核的重构计划。"
 policy:
   allow_implicit_invocation: false

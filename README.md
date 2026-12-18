@@ -1,115 +1,78 @@
 # Dev Workflow Skills
 
-一组中文开发 Skill，帮助你在现有项目里制定方案、交接实现和检查变更。优先适配 Codex，也可以把单个目录复制到 Claude Code、Cursor 或其他支持 [Agent Skills](https://agentskills.io/specification) 的工具。
+一组中文开发 Skill，帮助团队在现有项目里制定计划、交接实现并验收结果。主要面向 [Claude Code](https://code.claude.com/docs/en/skills)，同样可用于 Codex 等支持 [Agent Skills](https://agentskills.io/specification) 的工具。
 
-## 选哪个入口
+## 三个核心 Skill
 
-| 这次想做什么 | 先用哪个 Skill | 审核重点 |
+| 这次想做什么 | 调用 | 产出 |
 | --- | --- | --- |
-| 新增功能、修复缺陷或改变业务规则 | [plan-change](skills/plan-change/SKILL.md) | 用户能观察到什么变化，在哪里接入现有实现 |
-| 精简代码、理顺职责或寻找值得重构的地方 | [refactor-plan](skills/refactor-plan/SKILL.md) | 哪些行为必须保持，下一次维护会怎样变简单 |
-| 已有批准的计划，准备动手 | [implement-plan](skills/implement-plan/SKILL.md) | 逐步实施并验证结果，重构还要检查实际设计收益 |
+| 新增功能、修复缺陷或改变业务规则 | [`/plan-change`](skills/plan-change/SKILL.md) | 验收条件（AC）、技术方案、按增量组织的计划 |
+| 降低维护成本、理顺职责 | [`/refactor-plan`](skills/refactor-plan/SKILL.md) | 行为基线（AC）、设计目标（D）、迁移计划 |
+| 已有批准的计划，准备动手 | [`/implement-plan`](skills/implement-plan/SKILL.md) | 第一轮交付清单，选定方式后的实现与验收报告 |
 
-两个规划入口共用 `implement-plan`，三者都可单独安装。已有计划需要审核时，也可以让 `plan-change` 对照代码查遗漏、重复和不合理的职责划分。
+三个 Skill 都只能手动调用（`disable-model-invocation: true`），Agent 不会自动触发。每个 Skill 可以单独安装。
 
-## 什么值得一起改
+## 设计原则
 
-**控制业务范围，把整条流程读一遍再决定改多少。** 先保证用户看到的结果和既有契约，再看读代码、改规则和验证的成本。收益与风险相近时，优先选改动较小的方案。
+- **按完整业务流程决定改多少。** 从入口追到最终结果，会让本次改动重复、难读或容易漏改的旧代码一起改；改动大小服从可读性、复用性和维护成本。会改变既有契约的调整单列，交用户决定。
+- **每项设计回答四问：** 原因、收益、代价、验证。再做一次删除测试：去掉它，复杂度会回流到调用方吗？
+- **以先例为范式。** 新代码的命名、数据建模、错误处理和测试写法，跟随仓库里最相似的现有实现；仓库没有先例时，采用该语言和框架的社区惯用法。Skill 本身不绑定任何语言。
+- **分离规划与实施。** 规划只写计划。实施先只读核对，用户选定执行方式后才写代码。
+- **证据诚实。** 验证点只有“通过”“失败”“未验证”三种状态。Agent 只运行受影响的局部测试，全量测试交给用户。
 
-| 现场情况 | 计划应该怎样处理 |
-| --- | --- |
-| 既有动作已经完整，缺少一个触发点 | [给预览区直接绑定已有删除动作](examples/preview-delete.md) |
-| 新入口涉及已有解析、校验或状态判断 | [沿批量打标签再走到单条编辑](examples/related-cleanup.md)。复用已有定义，说明哪些重复值得一起消除，哪些行为要另行决定 |
-| 多个入口分别维护同一业务规则 | [比较直接复用与提取共享计价的取舍](examples/refactor-checkout.md)。同时有新需求时，分别验证保留旧行为和改变预期的步骤 |
-| 顺手修复会改变历史结果或影响其他业务 | 单列影响供用户决定，无关问题留在范围外 |
+## 安装
 
-**每项设计要能说清原因、收益、代价与验证方式，并遵循目标语言和项目约定。** 规划与重构阶段先对齐仓库的语言特性、编码规范和领域用语，采用目标语言的原生惯用法组织职责与边界转换，保持数据转换和副作用显式可追踪，不把特定语言的套路生搬到其他系统。
-
-## 在 Codex 里开始
-
-从仓库根目录执行下面两行，即可将规划与实施的三个 Skill 安装到个人目录。适用于 macOS 和 Linux 的首次安装。已有同名目录时先对比并保留自己的改动。
+在仓库根目录执行，安装到个人目录：
 
 ```sh
-mkdir -p "$HOME/.agents/skills"
-cp -R skills/plan-change skills/refactor-plan skills/implement-plan "$HOME/.agents/skills/"
+mkdir -p ~/.claude/skills
+cp -R skills/plan-change skills/refactor-plan skills/implement-plan ~/.claude/skills/
 ```
 
-只在一个项目用，就把目标换成该项目的 `.agents/skills/`。只需要其中一个，复制对应目录即可。打开 Codex 新会话，在 Skill 选择器中找“制定变更计划”“制定重构计划”或“按计划实施”。Codex CLI 也可以直接输入 `$` 选择。每个 Skill 自带中文菜单文案和手动调用设置，详见 [Codex Skills](https://developers.openai.com/codex/skills/)。
+只在一个项目使用时，把目标换成该项目的 `.claude/skills/`。请复制整个目录，`implement-plan/references/` 是第二轮要读取的文件。项目目录和个人目录选一个安装，避免出现同名入口。
 
-### 先讨论，再交接
-
-**功能规划**
-
-```text
-$plan-change 给附件预览区增加删除入口，行为和详情页一致。
-先跟我确认业务，再讨论接在哪个现有动作上。计划要交给另一个模型实现。
-```
-
-1. **确认业务。** 先查仓库，追问会影响结果的未知项。已经确定的规则直接整理为验收条件（AC）。
-2. **讨论技术。** 看新旧调用路径和关键代码，决定复用什么、哪些旧问题值得一起解决、哪些行为必须保持。默认先看预览，确认后再写正式计划。已选定实现或明确要求一次交付时可直接出稿。
-3. **审核计划。** 计划写在项目约定的位置，缺省使用 `docs/plans/`。审核版本、AC 和技术约束。规划阶段只写计划，拟议代码留在文档里。
-
-**重构规划**
-
-```text
-$refactor-plan 每次调整运费，我都要核对预览和提交两处。
-请先比较可行的改法，讨论清楚后写一份能交给其他开发者的计划。
-```
-
-目标明确就直接分析该路径。不确定从哪里开始时，可让它先列出值得做的候选项。评估设计模式时，先看已有实现能否复用，再比较引入新抽象的收益与成本。
-
-计划分别列出 **AC（行为验收条件）** 和 **D（设计目标）**。例如，免运门槛上下的应付金额、保存和通知顺序都要保持。另需沿两个入口确认它们使用同一处计价规则，下一次改门槛只改一处。前者靠同条件测试，后者要读实际改动和调用方。
-
-**交给实施窗口**
-
-审核通过后，把计划路径或正文、版本和你的批准说明交给新窗口。可以换用另一个模型。以结算重构为例。
-
-```text
-$implement-plan 我已批准 docs/plans/checkout.md v1 的 AC、设计目标和技术方案。
-本轮只读核对代码，列出分工建议和各步必须交付的改动、用例与检查，
-然后停下等我选择。本轮不改文件、不跑测试或构建。
-```
-
-核对第一轮列出的范围和清单。第二轮回复时，点出最容易遗漏的入口或测试文件。
-
-```text
-按建议单人执行。先把预览和提交的共用样例写入测试文件，
-在原有生产代码上运行，再改对应实现并复验。
-逐项完成清单，交付前检查新增文件、实际收集的用例和构建结果。
-```
-
-单人即可完成的任务无需配置子代理。计划来自别处也可以用，若只有 AC，实施方先从代码中查明接入点，遇到会改变方案的分歧再交给你决定。
-
-**交给较弱的模型时**，跨后端、控件和浏览器的长任务可以一次只交一个增量。指定本步要新建的测试文件、运行入口和通过条件。下一步沿用已批准的设计与分工。若上一轮只跑了旧用例，让它先补缺失的文件并单独验证，再继续。Skill 提供操作指引，无法强制模型停下或保证每条用例都执行过。
-
-验收时分别看业务结果和实际 diff。用一次真实操作追到结果，说明每项新增设计替代了什么、增加了哪些跳转、下次排错或改规则要看哪里。Agent 只运行受影响的局部测试，报告实跑结果和缺口。全量测试命令单列给用户运行。
-
-## 其他入口
-
-按需选用，无需依次执行。
-
-| Skill | 适合什么任务 | 交付内容 |
-| --- | --- | --- |
-| [diagnose-bug](skills/diagnose-bug/SKILL.md) | 排查异常 | 复现条件、根因证据和下一步。默认只读 |
-| [build-e2e](skills/build-e2e/SKILL.md) | 设计或构建端到端测试 | 用户旅程、独立断言和受影响用例 |
-| [review-diff](skills/review-diff/SKILL.md) | 只读审查变更 | 用新旧流程和具体数据区分原有、本次引入或放大的问题 |
-
-## 其他工具与升级
-
-`skills/<名称>/SKILL.md` 是入口。请复制整个 Skill 目录，保留其中的 `references/`。`implement-plan` 把第一轮的只读核对与[选定方式后的实施步骤](skills/implement-plan/references/execution.md)分开，单独安装也能工作。`agents/openai.yaml` 只提供 Codex 的界面和调用设置。项目目录和个人目录选一个安装，避免出现同名入口。
-
-| 工具 | 项目目录 | 个人目录 | 调用示例 |
+| 工具 | 项目目录 | 个人目录 | 调用 |
 | --- | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `~/.agents/skills/` | `$plan-change` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` | `/plan-change` |
-| [Cursor](https://cursor.com/docs/skills) | `.cursor/skills/` | `~/.cursor/skills/` | `/plan-change` |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `~/.agents/skills/` | `$plan-change` |
 
-复制整个 Skill 文件夹，确保目标路径形如 `.claude/skills/plan-change/SKILL.md`。Claude Code 和 Cursor 的自动调用设置由各自的工具决定。要沿用旧版仅手动调用的行为，在安装副本的 `SKILL.md` 顶部两个 `---` 之间加一行 `disable-model-invocation: true`。
+`agents/openai.yaml` 只提供 Codex 的菜单文案，并同样关闭自动调用。
 
-### 从 cursor-workflow-skills 升级
+## 一次完整流程
 
-- 六个 Skill 的源文件已从 `.cursor/skills/` 移到 [skills/](skills/)。升级时对比并替换目标项目中的同名目录，保留自己的定制。若有旧版 `.cursor/commands/plan-change.md` 或 `implement-plan.md`，确认内容已迁移后移除对应的旧命令。
-- [Cursor 协作规则与作者配置](integrations/cursor/) 可选。沿用旧版分工时，把其中的 `rules/` 和 `agents/` 分别合并到目标项目的 `.cursor/` 下。只用 Codex 或 Claude Code 时可以跳过。
-- 旧仓库的 SSH 克隆可以在本地仓库运行 `git remote set-url origin git@github.com:L3theEden/dev-workflow-skills.git` 更新地址。
+**1. 规划**
 
-诊断与审查的设计借鉴了 [Matt Pocock 的工程 Skills](https://github.com/mattpocock/skills)。重构规划也参考了他的[重构候选调查](https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md)和[模块设计原则](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/SKILL.md)，以及 [Martin Fowler 的重构实践](https://refactoring.com/)和[《代码整洁之道》](https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884)。
+```text
+/plan-change 给附件预览区增加删除入口，行为和详情页一致。
+```
+
+Skill 先澄清业务并写出 AC，再给一轮技术预览：先例在哪里、一起改哪些旧代码、关键 diff。你确认后，它定稿为“待审核”计划，写入 `docs/plans/`。纯重构用 `/refactor-plan`，它会先列出值得改的候选，等你选方向。
+
+**2. 批准并交接**
+
+审核通过后，Skill 会给出一条可直接复制的消息。可以在新窗口或换一个模型执行：
+
+```text
+/implement-plan 我已批准 docs/plans/preview-delete.md v1 的全部 AC 和技术方案。
+本轮只读核对代码，列出交付清单和执行方式建议，然后停下等我选择。
+```
+
+**3. 选定方式并实施**
+
+第一轮结尾会附一条确认语，里面写明最容易漏掉的测试文件或入口。核对清单后发送它，Agent 再逐个增量执行：先写测试并在旧代码上运行，再改实现并复验，最后对照清单交付逐条 AC 和 D 的证据。
+
+**交给较弱的模型时**，一次只交一个增量，指定本步要新建的测试文件、运行命令和通过条件。Skill 提供操作指引，无法强制模型停下或保证每条用例都实际执行过，验收时请查看实际 diff 和测试输出。
+
+## 案例
+
+- [给预览区直接绑定已有删除动作](examples/preview-delete.md)：已有完整动作，只缺触发点。
+- [沿批量打标签走到单条编辑](examples/related-cleanup.md)：哪些旧问题值得一起改，哪些交给用户决定。
+- [比较直接复用与提取共享计价](examples/refactor-checkout.md)：多个入口维护同一规则时的取舍。
+
+## 其他 Skill
+
+仓库还保留了三个辅助 Skill，按需使用：[diagnose-bug](skills/diagnose-bug/SKILL.md)（排查异常，默认只读）、[build-e2e](skills/build-e2e/SKILL.md)（设计或构建端到端测试）、[review-diff](skills/review-diff/SKILL.md)（只读审查变更）。
+
+## 参考
+
+写法参考了 [Matt Pocock 的 Skills](https://github.com/mattpocock/skills)，特别是 [writing-for-agents](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)、[codebase-design](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/SKILL.md) 和 [improve-codebase-architecture](https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md)，以及 [Martin Fowler 的重构实践](https://refactoring.com/)。
