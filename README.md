@@ -1,62 +1,75 @@
-# Cursor 开发工作流
+# Dev Workflow Skills
 
-六个中文项目 Skill，在 Cursor 聊天中用 `/` 手动调用。面向需要明确行为约束和流程引导的模型，将判断条件、执行步骤、停止条件和验收证据写清楚。每个工作流目录只含一份 `SKILL.md`，不依赖教学示例或附页。
+一组中文开发 Skill，帮助你在现有项目里制定方案、交接实现和检查变更。优先适配 Codex，也可以把单个目录复制到 Claude Code、Cursor 或其他支持 [Agent Skills](https://agentskills.io/specification) 的工具。
 
-轻量体现在按需选择入口、复用已有成果、小任务合并报告章节，以及选定执行方式后连续推进。细节保留在对应 Skill 内，只有任务涉及的分支才展开。
+日常开发从两个入口开始。用 **[plan-change](skills/plan-change/SKILL.md)** 把业务结果、技术选择和核心代码讨论清楚，再用 **[implement-plan](skills/implement-plan/SKILL.md)** 让另一个窗口或模型按计划实施。两者可以独立使用。
 
-## 安装到项目
+> 例如，附件详情页已有删除动作。给预览区增加删除按钮时，先查清当前附件从哪里来、谁检查权限、谁处理取消与失败。前提一致，生产改动就可以只有一行 `onRemove: () => actions.discard(row)`。见[附件删除的完整交接示例](examples/preview-delete.md)。
 
-将本仓库的 `.cursor/` 内容合并到目标项目根目录的同名目录，保留项目自己的规则和配置。macOS Finder 可按 `⌘⇧.` 显示隐藏目录。用 Cursor 打开目标项目，在聊天输入 `/` 选择工作流。
+## 在 Codex 里开始
 
-从旧版升级时先合并本地改动，再用本版对应的六个 Skill 目录替换旧目录。若安装过早期的命令版，同时移除旧包的 `.cursor/commands/plan-change.md` 和 `.cursor/commands/implement-plan.md`，避免出现同名入口。同步更新[项目协作规则](.cursor/rules/development-contract.mdc)、[测试作者](.cursor/agents/test-author.md)和[代码作者](.cursor/agents/code-author.md)，使主窗口与可选角色使用一致的约定。
+从仓库根目录执行下面两行，即可将常用的两个 Skill 安装到个人目录。适用于 macOS 和 Linux 的首次安装。已有同名目录时先对比并保留自己的改动。
 
-## 按任务选择入口
+```sh
+mkdir -p "$HOME/.agents/skills"
+cp -R skills/plan-change skills/implement-plan "$HOME/.agents/skills/"
+```
 
-六个入口无需依次走完。已有计划、诊断、测试设计或审查证据满足当前需要时，沿用其路径、版本、AC 和增量编号。
+只在一个项目用，就把目标换成该项目的 `.agents/skills/`。只需要其中一个，复制对应目录即可。打开 Codex 新会话，在 Skill 选择器中找“制定变更计划”或“按计划实施”。Codex CLI 也可以直接输入 `$` 选择。每个 Skill 自带中文菜单文案和手动调用设置，详见 [Codex Skills](https://developers.openai.com/codex/skills/)。
 
-| 入口 | 适用任务与交付物 | 本轮边界及后续交接 |
+### 先讨论，再交接
+
+**规划窗口**
+
+```text
+$plan-change 给附件预览区增加删除入口，行为和详情页一致。
+先跟我确认业务，再讨论接在哪个现有动作上。计划要交给另一个模型实现。
+```
+
+1. **确认业务。** 先查仓库，追问会影响结果的未知项。已经确定的规则直接整理为验收条件（AC）。
+2. **讨论技术。** 看新旧调用路径和关键代码，决定复用什么、哪里需要变化、哪些地方保持原样。默认先看预览，确认后再写正式计划。已选定实现或明确要求一次交付时可直接出稿。
+3. **审核计划。** 计划写在项目约定的位置，缺省使用 `docs/plans/`。审核版本、AC 和技术约束。规划阶段只写计划，拟议代码留在文档里。
+
+**实施窗口**
+
+审核通过后，把计划路径或正文、版本和你的批准说明交给新窗口。以附件预览为例。
+
+```text
+$implement-plan 落实 docs/plans/preview-delete.md。
+我已批准 v1 的 AC 和技术方案，请先核对当前代码并建议执行方式。
+```
+
+第一轮只读，先给建议。回复“按你的建议”或选定执行方式后再开始修改。单人即可完成的任务无需配置子代理。计划来自别处也可以用，若只有 AC，实施方先从代码中查明接入点，遇到会改变方案的分歧再交给你决定。
+
+验收时分别看业务结果和实际 diff。新增判断、包装、依赖或流程需要有项目证据。Agent 只运行受影响的局部测试，报告实跑结果和缺口。全量测试命令单列给用户运行。
+
+## 其他入口
+
+按需选用，无需依次执行。
+
+| Skill | 适合什么任务 | 交付内容 |
 | --- | --- | --- |
-| [/plan-change](.cursor/skills/plan-change/SKILL.md) | 开发计划，包含业务边界、代码索引、AC、关键改动、增量与验证办法 | 只写计划。业务决定未齐时待确认，信息齐备后待审核。批准后交给 `/implement-plan`。 |
-| [/refactor-plan](.cursor/skills/refactor-plan/SKILL.md) | 重构计划，包含职责、调用关系、旧行为基线、目标边界、迁移步骤与回退 | 只写计划，可运行受影响的已有测试。新增特征测试安排到实施阶段。批准后交给 `/implement-plan`。 |
-| [/implement-plan](.cursor/skills/implement-plan/SKILL.md) | 实施批准计划，逐增量交付改动、AC 对应关系和验收证据 | 第一轮只读给出分工建议，等待用户选择。实施同时要求计划获批和执行方式选定。 |
-| [/diagnose-bug](.cursor/skills/diagnose-bug/SKILL.md) | 排查报告，包含复现判据、假设验证、根因证据及下一项有效检查 | 默认只读。明确要求修复时可直接做有失败基线的最小修复。待定业务规则或更大改动可交给规划入口。 |
-| [/build-e2e](.cursor/skills/build-e2e/SKILL.md) | 用例设计，包含数据复用、场景拆分、逐点断言及覆盖缺口。构建时交付测试和运行结果 | 仅设计就止于文档。明确构建则推进测试、数据和必要配置。发现产品缺陷按已有修复授权处理。 |
-| [/review-diff](.cursor/skills/review-diff/SKILL.md) | 审查报告，对照新旧流程和具体数据，区分原有、本次引入或放大的问题，给出分级、证据、修改建议与复验判据 | 只读审查，结论不自动授权修复。归属证据不足时明确标注，发现可直接交给后续修复任务，无需重复诊断已经证实的原因。 |
+| [diagnose-bug](skills/diagnose-bug/SKILL.md) | 排查异常 | 复现条件、根因证据和下一步。默认只读 |
+| [refactor-plan](skills/refactor-plan/SKILL.md) | 有意调整内部结构并保留行为 | 旧行为基线、拆分次序、验证与回退 |
+| [build-e2e](skills/build-e2e/SKILL.md) | 设计或构建端到端测试 | 用户旅程、独立断言和受影响用例 |
+| [review-diff](skills/review-diff/SKILL.md) | 只读审查变更 | 用新旧流程和具体数据区分原有、本次引入或放大的问题 |
 
-规划默认沿用仓库文档目录，没有约定时使用 `docs/plans/<任务名>.md`。其他报告默认在回复中交付，要求落盘时使用用户路径或仓库约定。只读允许必要的局部验证，不修改生产代码、测试和配置。
+## 其他工具与升级
 
-审查中的每个问题都要说明归属依据。沿基线和被审版本的实际调用流程，用可比输入与初始状态解释旧结果、新结果及原因。具体数据注明来源，区分实际运行和静态推演，构造样本不代表线上发生率。已有问题也要检查本次是否扩大影响，已批准的行为变化按新契约判断。
+`skills/<名称>/SKILL.md` 包含完整流程。`agents/openai.yaml` 只提供 Codex 的界面和调用设置。项目目录和个人目录选一个安装，避免出现同名入口。
 
-## 分工选择与连续实施
+| 工具 | 项目目录 | 个人目录 | 调用示例 |
+| --- | --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `~/.agents/skills/` | `$plan-change` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` | `/plan-change` |
+| [Cursor](https://cursor.com/docs/skills) | `.cursor/skills/` | `~/.cursor/skills/` | `/plan-change` |
 
-调用 `/implement-plan` 时提供计划路径或正文、版本及用户批准说明。计划中的“已批准”标签不能替代用户记录。换窗口保留这些信息，已有明确授权无需重复索要。
+复制整个 Skill 文件夹，确保目标路径形如 `.claude/skills/plan-change/SKILL.md`。Claude Code 和 Cursor 的自动调用设置由各自的工具决定。要沿用旧版仅手动调用的行为，在安装副本的 `SKILL.md` 顶部两个 `---` 之间加一行 `disable-model-invocation: true`。
 
-**第一轮只给分工建议，并等待选择。** 主窗口只读查看计划和相关代码，不写文件、不运行测试、不派发子任务。说明推荐方式、任务依据，以及执行顺序或文件分工。计划获批和本次执行方式选择是两个条件，满足两者后才开始实施。
+### 从 cursor-workflow-skills 升级
 
-只有契约稳定、至少两项实质工作可并行、写入与运行资源可隔离、主窗口能集成验收，且收益值得交接成本时，才建议拆分。其余情况建议单 agent。最终由用户选择。同一文件同时只有一位作者，验收在停止写入后的集成状态进行。
+- 六个 Skill 的源文件已从 `.cursor/skills/` 移到 [skills/](skills/)。升级时对比并替换目标项目中的同名目录，保留自己的定制。若有旧版 `.cursor/commands/plan-change.md` 或 `implement-plan.md`，确认内容已迁移后移除对应的旧命令。
+- [Cursor 协作规则与作者配置](integrations/cursor/) 可选。沿用旧版分工时，把其中的 `rules/` 和 `agents/` 分别合并到目标项目的 `.cursor/` 下。只用 Codex 或 Claude Code 时可以跳过。
+- 旧仓库的 SSH 克隆可以在本地仓库运行 `git remote set-url origin git@github.com:L3theEden/dev-workflow-skills.git` 更新地址。
 
-诊断中的明确修复、E2E 的明确构建默认由主窗口执行，无需另加计划或分工审批。确需分派开发子任务时，同样先建议、等选择。用户选定后，一个批准范围内的增量连续推进，不为每批增加确认。
-
-发生影响业务行为、兼容性、数据语义、重要依赖或范围的新选择时，只暂停依赖该决定的部分。修 Bug 缺少有效失败基线，或重构缺少通过的旧行为基线时，暂停依赖该基线的生产修改。其余独立且已授权的工作继续。
-
-## 增量验证与交付
-
-**Agent 每次只跑受影响的增量测试，全量由用户运行。** 范围包括相关新增、修改及未修改但受影响的已有用例，依据调用关系、共享状态、导入和配置判断。同文件本身不构成重跑理由，前一增量未受影响时引用有效结果。执行前检查实际运行器、包装脚本和前后置脚本，确认筛选生效且不连带全量。无法确认定向入口时记录缺口，不用试跑探路。全部用例都受影响时，全量仍交用户。
-
-计划或仓库要求且与本次变更有关的 lint、类型检查和构建单独记录。连带全量测试的命令交用户运行。命令尚未执行、环境受阻或测试没有到达断言，都不能记为通过。
-
-每个实施增量都汇报以下内容，已通过后继续推进。
-
-- 改了什么，涉及哪些路径或符号，对应哪些 AC 或已确认的失败判据。
-- 实跑了哪些受影响的用例及必要检查，为什么选它们，工作目录、命令、退出状态和结果是什么。
-- 哪些验证点通过、失败或未验证，未验证的原因是什么。修 Bug 保留修前失败与修后结果，重构保留同条件的前后对照。
-
-全部必要验证点通过才称该 AC 的增量验收通过。设计覆盖、代码实现和运行验证分别报告，后续修改影响旧结果时更新证据。实施前保留可重建的起点，干净文件可直接引用提交，已有修改另存内容或补丁，供交付和审查区分用户已有修改与本次修改。
-
-`/implement-plan` 的最终报告采用“实施结论与范围、执行方式与实际分工、逐增量记录、AC 验收汇总及缺口、全量测试交接”五部分，复用每批记录。全量单列为**待用户运行**，提供查证过的工作目录、命令、套件范围和环境前提。
-
-## 设计依据
-
-六个入口用 `disable-model-invocation: true` 保留显式调用。分工选择约束本包的开发任务分派。Cursor 自身也提供用于搜索等工作的内置 subagent。[Cursor Skills](https://cursor.com/docs/skills) · [Cursor Subagents](https://cursor.com/docs/subagents)
-
-诊断和审查参考 Matt Pocock 的工程 Skills。重构采用《代码整洁之道》中的命名与职责原则，按可观察行为验证每次改动。[Matt Pocock 的 Skills](https://github.com/mattpocock/skills) · [《代码整洁之道》](https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884) · [Martin Fowler 谈重构](https://refactoring.com/)
+诊断与审查的设计借鉴了 [Matt Pocock 的工程 Skills](https://github.com/mattpocock/skills)，重构流程参考了 [Martin Fowler 的重构实践](https://refactoring.com/) 和[《代码整洁之道》](https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884)。

@@ -1,0 +1,6 @@
+interface:
+  display_name: "端到端测试"
+  short_description: "从用户旅程设计独立断言，按需构建和运行受影响的端到端用例"
+  default_prompt: "用 $build-e2e 为这个用户流程设计端到端测试，列出关键操作和断言。"
+policy:
+  allow_implicit_invocation: false

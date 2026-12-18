@@ -1,0 +1,6 @@
+interface:
+  display_name: "排查缺陷"
+  short_description: "复现异常并对照调用路径定位根因，区分已有证据和待验证假设"
+  default_prompt: "用 $diagnose-bug 只读排查这个异常，给出复现条件、根因证据和下一步。"
+policy:
+  allow_implicit_invocation: false

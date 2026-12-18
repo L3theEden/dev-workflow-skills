@@ -1,7 +1,6 @@
 ---
 name: build-e2e
 description: 按用户旅程设计端到端测试用例，判断哪些验收条件可以共用数据和操作，并为每个验证点设计独立断言。需要实施时构建并运行受影响的用例。
-disable-model-invocation: true
 ---
 
 # 设计与构建端到端测试

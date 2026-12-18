@@ -1,0 +1,6 @@
+interface:
+  display_name: "制定重构计划"
+  short_description: "梳理现有职责和副作用，按保留的旧行为规划迁移、验证和回退"
+  default_prompt: "用 $refactor-plan 分析这个模块的重构边界，提出保持行为的分步迁移方案。"
+policy:
+  allow_implicit_invocation: false

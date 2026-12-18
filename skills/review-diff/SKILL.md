@@ -1,7 +1,6 @@
 ---
 name: review-diff
 description: 只读审查代码变更，对照新旧流程与具体数据，区分原有、本次引入或放大的问题，给出分级、代码证据、修改建议和定向复验方法。
-disable-model-invocation: true
 ---
 
 # 审查代码变更

@@ -1,0 +1,6 @@
+interface:
+  display_name: "制定变更计划"
+  short_description: "先澄清业务，再对照现有实现讨论技术选型，给出可交接的核心代码"
+  default_prompt: "用 $plan-change 先澄清业务，再和我讨论最小接入方案，确认后把核心改动和验收办法写进计划。"
+policy:
+  allow_implicit_invocation: false
